@@ -1,0 +1,8 @@
+{
+  "name": "Remix: KiddyApps",
+  "description": "Ekosistem digital terpadu untuk manajemen sekolah, penilaian kurikulum, dan administrasi pendidikan. Menghubungkan Guru, Kepala Sekolah, dan Admin dalam satu platform cerdas dengan dukungan otomasi AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

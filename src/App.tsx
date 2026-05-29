@@ -1,0 +1,47 @@
+import React, { useState } from "react";
+import { AuthProvider } from "./context/AuthContext";
+import { CurriculumProvider } from "./context/CurriculumContext";
+import { SchoolProfileProvider } from "./context/SchoolProfileContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import { useAppAuth } from "./hooks/useAppAuth";
+import { useAppData } from "./hooks/useAppData";
+import { useAppNavigation } from "./hooks/useAppNavigation";
+import { LandingPage } from "./components/organisms/LandingPage";
+import { AuthenticatedApp } from "./components/organisms/AuthenticatedApp";
+
+export default function RootApp() {
+  return (
+    <AuthProvider>
+      <ThemeProvider>
+        <SchoolProfileProvider>
+          <CurriculumProvider>
+            <App />
+          </CurriculumProvider>
+        </SchoolProfileProvider>
+      </ThemeProvider>
+    </AuthProvider>
+  );
+}
+
+function App() {
+  const { user, authLoading } = useAppAuth();
+  const appData = useAppData(user);
+  const navigation = useAppNavigation();
+  const [showSplash, setShowSplash] = React.useState(true);
+
+  React.useEffect(() => {
+    const t = setTimeout(() => setShowSplash(false), 3000);
+    return () => clearTimeout(t);
+  }, []);
+
+  if (authLoading) return null;
+  if (!user) return <LandingPage />;
+
+  return (
+    <AuthenticatedApp 
+        appData={appData} 
+        navigation={navigation} 
+        showSplash={showSplash} 
+    />
+  );
+}
