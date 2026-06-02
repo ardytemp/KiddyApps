@@ -121,7 +121,7 @@ export function OrganismAssessmentHub({
                                 onSelectStudent(students[currentIdx - 1].id);
                             }
                         }}
-                        className="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 flex items-center justify-center text-slate-700 hover:text-black hover:border-slate-350 dark:text-slate-300 dark:hover:text-white dark:hover:border-slate-700 focus:outline-none transition-all cursor-pointer disabled:opacity-20 disabled:pointer-events-none active:scale-95 shadow-sm"
+                        className="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-700 hover:text-black hover:border-slate-350 dark:text-slate-300 dark:hover:text-white dark:hover:border-slate-700 focus:outline-none transition-all cursor-pointer disabled:opacity-20 disabled:pointer-events-none active:scale-95 shadow-sm"
                         title="Siswa Sebelumnya (←)"
                     >
                         <ChevronLeft size={14} strokeWidth={2.5} />
@@ -144,20 +144,20 @@ export function OrganismAssessmentHub({
                                 onSelectStudent(students[currentIdx + 1].id);
                             }
                         }}
-                        className="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 flex items-center justify-center text-slate-700 hover:text-black hover:border-slate-350 dark:text-slate-300 dark:hover:text-white dark:hover:border-slate-700 focus:outline-none transition-all cursor-pointer disabled:opacity-20 disabled:pointer-events-none active:scale-95 shadow-sm"
+                        className="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-700 hover:text-black hover:border-slate-350 dark:text-slate-300 dark:hover:text-white dark:hover:border-slate-700 focus:outline-none transition-all cursor-pointer disabled:opacity-20 disabled:pointer-events-none active:scale-95 shadow-sm"
                         title="Siswa Berikutnya (→)"
                     >
                         <ChevronRight size={14} strokeWidth={2.5} />
                     </button>
                 </div>
 
-                <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-xl shadow-sm self-start md:self-auto">
+                <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm self-start md:self-auto overflow-x-auto max-w-full scrollbar-none flex-nowrap shrink-0">
                     {tabs.map((tab) => (
                         <button
                             key={tab.id}
                             onClick={() => setActiveType(tab.id)}
                             className={cn(
-                                "flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-all",
+                                "flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-all shrink-0",
                                 activeType === tab.id 
                                 ? "bg-indigo-650 text-white shadow-md shadow-indigo-600/10 scale-100 font-black" 
                                 : "text-slate-700 hover:text-indigo-950 font-extrabold hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/40 scale-95"
@@ -208,7 +208,7 @@ export function OrganismAssessmentHub({
                                   "px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-tight whitespace-nowrap transition-all border flex items-center gap-2",
                                   activeAspectIndex === idx 
                                     ? "bg-indigo-600 border-indigo-700 text-white shadow-md shadow-indigo-600/10" 
-                                    : "bg-white border-slate-205 text-slate-700 font-extrabold hover:border-slate-350 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200"
+                                    : "bg-white border-slate-200 text-slate-700 font-extrabold hover:border-slate-350 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200"
                                 )}
                               >
                                 {aspect.name}

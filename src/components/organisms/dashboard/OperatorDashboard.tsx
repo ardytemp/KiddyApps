@@ -13,6 +13,7 @@ import {
 import { Student } from '../../../types';
 import { cn } from '../../../lib/utils';
 import { Card, Badge, Button } from '../../atoms/UIPrimitives';
+import { DashboardAppearanceSettings } from './DashboardAppearanceSettings';
 
 interface OperatorDashboardProps {
     students: Student[];
@@ -48,15 +49,18 @@ export const OperatorDashboard = ({ students = [], onViewStudents, setView, aspe
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-2.5 bg-amber-50 p-2 rounded-2xl border border-amber-100 text-xs text-left">
-                        <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-amber-600 shadow-sm">
-                            <ShieldCheck size={20} />
-                        </div>
-                        <div className="pr-4">
-                            <span className="text-[8px] font-black text-amber-800 block leading-tight">STATUS AKSES</span>
-                            <span className="text-[11px] font-black text-indigo-950 uppercase mt-0.5">
-                                OPERATOR TU
-                            </span>
+                    <div className="flex items-center gap-3 shrink-0">
+                        <DashboardAppearanceSettings />
+                        <div className="flex items-center gap-2.5 bg-amber-50 p-2 rounded-2xl border border-amber-100 text-xs text-left">
+                            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-amber-600 shadow-sm">
+                                <ShieldCheck size={20} />
+                            </div>
+                            <div className="pr-4">
+                                <span className="text-[8px] font-black text-amber-800 block leading-tight">STATUS AKSES</span>
+                                <span className="text-[11px] font-black text-indigo-950 uppercase mt-0.5">
+                                    OPERATOR TU
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>

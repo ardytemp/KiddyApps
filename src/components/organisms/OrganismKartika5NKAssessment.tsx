@@ -55,7 +55,7 @@ export function OrganismKartika5NKAssessment({
         </div>
 
         {/* Progress Tracker Banner */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800/80 rounded-xl p-2.5 px-4 mb-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm text-left">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-xl p-2.5 px-4 mb-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm text-left">
           <div>
             <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-0.5">PROGRESS 5NK NASIONAL</span>
             <span className="text-xs font-black text-rose-600 dark:text-rose-400 leading-tight">

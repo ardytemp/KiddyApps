@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { Student } from '../../../types';
+import { DashboardAppearanceSettings } from './DashboardAppearanceSettings';
 
 interface YayasanDashboardProps {
     setView?: (view: string) => void;
@@ -69,15 +70,18 @@ export const YayasanDashboard: React.FC<YayasanDashboardProps> = ({ setView, stu
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-2.5 bg-emerald-50 p-2 rounded-2xl border border-emerald-100 text-xs text-left">
-                        <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-emerald-600 shadow-sm">
-                            <ShieldCheck size={20} />
-                        </div>
-                        <div className="pr-4">
-                            <span className="text-[8px] font-black text-emerald-800 block leading-tight">HAK MONITORING</span>
-                            <span className="text-[11px] font-black text-emerald-950 uppercase mt-0.5">
-                                AMAN / READ-ONLY
-                            </span>
+                    <div className="flex items-center gap-3 shrink-0">
+                        <DashboardAppearanceSettings />
+                        <div className="flex items-center gap-2.5 bg-emerald-50 p-2 rounded-2xl border border-emerald-100 text-xs text-left">
+                            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-emerald-600 shadow-sm">
+                                <ShieldCheck size={20} />
+                            </div>
+                            <div className="pr-4">
+                                <span className="text-[8px] font-black text-emerald-800 block leading-tight">HAK MONITORING</span>
+                                <span className="text-[11px] font-black text-emerald-950 uppercase mt-0.5">
+                                    AMAN / READ-ONLY
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>

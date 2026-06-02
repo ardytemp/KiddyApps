@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
+import { useAuth } from '../../../context/AuthContext';
 import { 
     Users, 
     BookOpen, 
@@ -17,6 +18,7 @@ import {
 import { Student } from '../../../types';
 import { cn } from '../../../lib/utils';
 import { Card, Badge, Button } from '../../atoms/UIPrimitives';
+import { DashboardAppearanceSettings } from './DashboardAppearanceSettings';
 
 interface PrincipalDashboardProps {
     students: Student[];
@@ -29,10 +31,12 @@ interface PrincipalDashboardProps {
 }
 
 export const PrincipalDashboard = ({ students = [], onViewStudents, setView, events = [], tasks = [], aspects = [], assessments = {} }: PrincipalDashboardProps) => {
+    const { user } = useAuth();
     const [searchQuery, setSearchQuery] = React.useState('');
     const [classFilter, setClassFilter] = React.useState('ALL');
-
+    
     // Dynamic computations
+    // ...
     const totalStudents = students.length;
     const kelompokA = students.filter(s => s.kelompok && s.kelompok.toUpperCase().startsWith('A')).length;
     const kelompokB = students.filter(s => s.kelompok && s.kelompok.toUpperCase().startsWith('B')).length;
@@ -66,30 +70,38 @@ export const PrincipalDashboard = ({ students = [], onViewStudents, setView, eve
                 <div className="absolute top-4 right-16 opacity-10 select-none text-4xl animate-bounce-slow">🎨</div>
                 
                 <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10 text-left">
-                    <div>
-                        <div className="flex items-center gap-2 mb-2">
-                            <span className="text-[10px] font-extrabold tracking-widest text-[#7EC8E3] uppercase bg-indigo-50 px-2 py-0.5 rounded-md">
-                                Kantor Utama Kepala Sekolah
-                            </span>
-                            <span className="w-2 h-2 rounded-full bg-pink-400 animate-ping" />
+                    <div className="flex items-center gap-4">
+                        {user?.photoURL && (
+                            <img src={user.photoURL} alt={user.displayName || 'Me'} className="w-12 h-12 rounded-full border-2 border-indigo-100" />
+                        )}
+                        <div>
+                            <div className="flex items-center gap-2 mb-2">
+                                <span className="text-[10px] font-extrabold tracking-widest text-[#7EC8E3] uppercase bg-indigo-50 px-2 py-0.5 rounded-md">
+                                    Kantor Utama Kepala Sekolah
+                                </span>
+                                <span className="w-2 h-2 rounded-full bg-pink-400 animate-ping" />
+                            </div>
+                            <h2 className="text-xl sm:text-2xl font-black text-indigo-950 tracking-tight">
+                                Halo, {user?.displayName || 'Kepala Sekolah'} 🏛️
+                            </h2>
+                            <p className="text-xs text-slate-500 tracking-wide mt-1 font-medium italic">
+                                {user?.email} • Kepala Sekolah
+                            </p>
                         </div>
-                        <h2 className="text-xl sm:text-2xl font-black text-indigo-950 tracking-tight">
-                            Konsol Utama KiddyApps 🏛️
-                        </h2>
-                        <p className="text-xs text-slate-500 tracking-wide mt-1 font-medium">
-                            Pantau kemajuan pengisian rapor kelas, daftar staf pengajar, dan kesiapan administrasi dengan ceria.
-                        </p>
                     </div>
 
-                    <div className="flex items-center gap-2.5 bg-[#AEE6FF]/15 p-2 rounded-2xl border border-[#AEE6FF]/40 text-xs text-left">
-                        <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-indigo-600 shadow-sm">
-                            <ShieldCheck size={20} />
-                        </div>
-                        <div className="pr-4">
-                            <span className="text-[8px] font-black text-indigo-800 block leading-tight">TAHUN AJARAN</span>
-                            <span className="text-[11px] font-black text-indigo-950 uppercase mt-0.5">
-                                2026/2027 Ganjil
-                            </span>
+                    <div className="flex items-center gap-3 shrink-0">
+                        <DashboardAppearanceSettings />
+                        <div className="flex items-center gap-2.5 bg-[#AEE6FF]/15 p-2 rounded-2xl border border-[#AEE6FF]/40 text-xs text-left">
+                            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-indigo-600 shadow-sm">
+                                <ShieldCheck size={20} />
+                            </div>
+                            <div className="pr-4">
+                                <span className="text-[8px] font-black text-indigo-800 block leading-tight">TAHUN AJARAN</span>
+                                <span className="text-[11px] font-black text-indigo-950 uppercase mt-0.5">
+                                    2026/2027 Ganjil
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>

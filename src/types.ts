@@ -159,11 +159,13 @@ export interface AppModule {
   category: 'core' | 'assessment' | 'reporting' | 'utility' | 'admin';
   component: React.ComponentType<any>;
   showInSidebar?: boolean;
+  showInBottomNav?: boolean;
   requiresStudent?: boolean;
   order?: number;
   permissions?: string[];
   requiredRoles?: UserRole[];
   config?: Record<string, any>;
+  enabled?: boolean;
 }
 
 export interface ModuleManifest {

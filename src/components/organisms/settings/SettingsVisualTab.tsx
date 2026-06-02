@@ -60,24 +60,53 @@ export const SettingsVisualTab: React.FC<SettingsVisualTabProps> = ({
                         </div>
                     </MoleculeSettingItem>
 
-                    <MoleculeSettingItem label="Accent Primary" description="Warna tema utama" icon={<Palette size={16}/>}>
-                        <div className="flex items-center gap-2">
-                            <div className="flex gap-1 p-1 bg-slate-100 rounded-xl border border-black/5">
-                                {['#000000', '#38bdf8', '#6366f1', '#f43f5e', '#10b981'].map(c => (
+                    <MoleculeSettingItem label="Accent Primary" description="Pilih warna aksen utama (seperti Indigo, Emerald, Rose) atau tentukan sendiri" icon={<Palette size={16}/>}>
+                        <div className="flex flex-col gap-2.5 w-full">
+                            <div className="flex flex-wrap gap-1.5 p-1 bg-slate-100 rounded-xl border border-black/5">
+                                {[
+                                    { name: 'Indigo', color: '#6366f1' },
+                                    { name: 'Emerald', color: '#10b981' },
+                                    { name: 'Rose', color: '#f43f5e' },
+                                    { name: 'Sky', color: '#0ea5e9' },
+                                    { name: 'Violet', color: '#8b5cf6' },
+                                    { name: 'Amber', color: '#f59e0b' }
+                                ].map(({ name, color }) => (
                                     <motion.button 
-                                        key={c}
-                                        layout
+                                        key={color}
+                                        type="button"
                                         onClick={() => {
-                                            updateTheme({ primaryColor: c });
-                                            setSchoolProfile(p => p ? ({ ...p, accentColor: c }) : null);
+                                            updateTheme({ primaryColor: color });
+                                            setSchoolProfile(p => p ? ({ ...p, accentColor: color }) : null);
                                         }}
                                         className={cn(
-                                            "w-6 h-6 rounded-lg transition-all",
-                                            (schoolProfile?.accentColor || theme.primaryColor) === c ? "ring-2 ring-slate-400 scale-110 shadow-lg shadow-black/20" : "opacity-40 hover:opacity-100"
+                                            "flex items-center gap-1.5 px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-tight transition-all cursor-pointer border",
+                                            (schoolProfile?.accentColor || theme.primaryColor) === color 
+                                                ? "bg-white border-slate-200 shadow-xs" 
+                                                : "bg-transparent border-transparent text-slate-500 hover:text-slate-800"
                                         )}
-                                        style={{ backgroundColor: c }}
-                                    />
+                                    >
+                                        <div className="w-2.5 h-2.5 rounded-full border border-black/10" style={{ backgroundColor: color }} />
+                                        <span>{name}</span>
+                                    </motion.button>
                                 ))}
+                            </div>
+                            
+                            <div className="flex items-center gap-3">
+                                <span className="text-[10px] font-bold text-slate-400">Custom Color:</span>
+                                <input 
+                                    type="color" 
+                                    value={schoolProfile?.accentColor || theme.primaryColor || '#6366f1'} 
+                                    onChange={e => {
+                                        const val = e.target.value;
+                                        updateTheme({ primaryColor: val });
+                                        setSchoolProfile(p => p ? ({ ...p, accentColor: val }) : null);
+                                    }}
+                                    className="w-10 h-8 rounded-lg overflow-hidden cursor-pointer border border-slate-200 p-0"
+                                    title="Pilih Warna Kustom"
+                                />
+                                <span className="text-[10px] font-mono text-slate-500 uppercase">
+                                    {schoolProfile?.accentColor || theme.primaryColor || '#6366f1'}
+                                </span>
                             </div>
                         </div>
                     </MoleculeSettingItem>

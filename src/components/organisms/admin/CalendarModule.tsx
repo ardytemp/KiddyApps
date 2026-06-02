@@ -31,6 +31,13 @@ export const CalendarModule = ({ events, setEvents }: any) => {
     const [currentDate, setCurrentDate] = useState(new Date());
     const [selectedDate, setSelectedDate] = useState<string | null>(new Date().toISOString().split('T')[0]);
     const [showMobileDetails, setShowMobileDetails] = useState(false);
+    const [showAddModal, setShowAddModal] = useState(false);
+    const [newTitle, setNewTitle] = useState('');
+    const [newCategory, setNewCategory] = useState<'Academic' | 'Holiday' | 'Event' | 'Holiday Staff'>('Event');
+    const [newStartTime, setNewStartTime] = useState('08:00');
+    const [newEndTime, setNewEndTime] = useState('09:00');
+    const [newLocation, setNewLocation] = useState('Lembaga / Gedung Cabang');
+    const [newDescription, setNewDescription] = useState('Agenda otomatis ditambahkan.');
 
     // Calendar logic
     const daysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
@@ -97,18 +104,28 @@ export const CalendarModule = ({ events, setEvents }: any) => {
     const prevMonth = () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1));
 
     const addEvent = () => {
-        const title = prompt("Judul Agenda / Catatan");
-        if (!title) return;
-        
+        setNewTitle('');
+        setNewCategory('Event');
+        setNewStartTime('08:00');
+        setNewEndTime('09:00');
+        setNewLocation('Lembaga / Gedung Cabang');
+        setNewDescription('Agenda otomatis ditambahkan.');
+        setShowAddModal(true);
+    };
+
+    const handleSaveEvent = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!newTitle.trim()) return;
+
         const newEvent: Event = {
             id: `ev_${Date.now()}`,
-            title,
+            title: newTitle,
             date: selectedDate || new Date().toISOString().split('T')[0],
-            startTime: '08:00',
-            endTime: '09:00',
-            location: 'Lembaga / Gedung Cabang',
-            category: 'Event',
-            description: 'Agenda otomatis ditambahkan.'
+            startTime: newStartTime,
+            endTime: newEndTime,
+            location: newLocation,
+            category: newCategory,
+            description: newDescription
         };
 
         // Use functional updaters for state to avoid stale closure issues
@@ -119,6 +136,7 @@ export const CalendarModule = ({ events, setEvents }: any) => {
         
         // Show immediate visual feedback
         setSelectedDate(newEvent.date);
+        setShowAddModal(false);
     };
 
     return (
@@ -252,7 +270,7 @@ export const CalendarModule = ({ events, setEvents }: any) => {
             {/* Mobile Actions Drawer Slide Up Sheet */}
             <AnimatePresence>
                 {showMobileDetails && selectedDate && (
-                    <div className="fixed inset-0 z-50 flex items-end justify-center lg:hidden">
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 lg:hidden">
                         <motion.div 
                             initial={{ opacity: 0 }} 
                             animate={{ opacity: 1 }} 
@@ -261,14 +279,13 @@ export const CalendarModule = ({ events, setEvents }: any) => {
                             className="absolute inset-0 bg-black/40 backdrop-blur-sm shadow-xl"
                         />
                         <motion.div 
-                            initial={{ y: "100%" }} 
-                            animate={{ y: 0 }} 
-                            exit={{ y: "100%" }}
+                            initial={{ scale: 0.95, opacity: 0, y: 15 }} 
+                            animate={{ scale: 1, opacity: 1, y: 0 }} 
+                            exit={{ scale: 0.95, opacity: 0, y: 15 }}
                             transition={{ type: "spring", damping: 25, stiffness: 220 }}
-                            className="relative w-full bg-white rounded-t-[2.5rem] p-6 max-h-[70vh] overflow-y-auto flex flex-col shadow-2xl z-10"
+                            className="relative w-full max-w-sm sm:max-w-md bg-white rounded-[2rem] p-6 max-h-[80vh] overflow-y-auto flex flex-col shadow-2xl z-10 border border-slate-100"
                         >
-                            <div className="w-12 h-1 bg-slate-200 rounded-full mx-auto mb-6 shrink-0" />
-                            <div className="flex justify-between items-start mb-6 shrink-0">
+                            <div className="flex justify-between items-start mb-5 shrink-0">
                                 <div>
                                     <span className="text-[9px] font-black uppercase tracking-widest text-indigo-500">{selectedDate}</span>
                                     <h3 className="text-lg font-black text-slate-900 tracking-tight leading-none uppercase mt-1">Agenda Hari Ini</h3>
@@ -281,9 +298,9 @@ export const CalendarModule = ({ events, setEvents }: any) => {
                                 </button>
                             </div>
 
-                            <div className="space-y-4 overflow-y-auto pb-6">
-                                {events.filter(e => e.date === selectedDate).length > 0 ? (
-                                    events.filter(e => e.date === selectedDate).map(event => (
+                            <div className="space-y-4 overflow-y-auto pb-4">
+                                {events.filter((e: any) => e.date === selectedDate).length > 0 ? (
+                                    events.filter((e: any) => e.date === selectedDate).map((event: any) => (
                                         <Card key={event.id} className="p-4 border border-slate-100 rounded-2xl bg-slate-50/50">
                                             <Badge variant={event.category === 'Academic' ? 'success' : event.category === 'Holiday' ? 'error' : 'indigo'} className="mb-3">
                                                 {event.category}
@@ -308,6 +325,148 @@ export const CalendarModule = ({ events, setEvents }: any) => {
                                     </div>
                                 )}
                             </div>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
+
+            {/* Event Creation Modal */}
+            <AnimatePresence>
+                {showAddModal && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+                        <motion.div 
+                            initial={{ opacity: 0 }} 
+                            animate={{ opacity: 1 }} 
+                            exit={{ opacity: 0 }} 
+                            onClick={() => setShowAddModal(false)}
+                            className="absolute inset-0 bg-black/45 backdrop-blur-sm shadow-xl"
+                        />
+                        <motion.div 
+                            initial={{ scale: 0.95, opacity: 0, y: 15 }} 
+                            animate={{ scale: 1, opacity: 1, y: 0 }} 
+                            exit={{ scale: 0.95, opacity: 0, y: 15 }}
+                            transition={{ type: "spring", damping: 25, stiffness: 220 }}
+                            className="relative w-full max-w-md bg-white rounded-[2rem] p-6 max-h-[90vh] overflow-y-auto flex flex-col shadow-2xl z-10 border border-slate-150"
+                        >
+                            <div className="flex justify-between items-start mb-5 shrink-0">
+                                <div>
+                                    <span className="text-[9px] font-black uppercase tracking-widest text-indigo-500">TAMBAH AGENDA</span>
+                                    <h3 className="text-lg font-black text-slate-900 tracking-tight leading-none uppercase mt-1">Buat Agenda Baru</h3>
+                                </div>
+                                <button 
+                                    onClick={() => setShowAddModal(false)}
+                                    className="p-2 bg-slate-50 border border-slate-100 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
+                                >
+                                    <X size={14} />
+                                </button>
+                            </div>
+
+                            <form onSubmit={handleSaveEvent} className="space-y-4">
+                                <div className="space-y-1.5">
+                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Tanggal Terpilih</label>
+                                    <input 
+                                        type="text" 
+                                        disabled 
+                                        value={selectedDate || new Date().toISOString().split('T')[0]} 
+                                        className="w-full px-4 py-3 bg-slate-100 border border-slate-100 rounded-2xl text-[11px] font-bold text-slate-500 uppercase tracking-wide cursor-not-allowed" 
+                                    />
+                                </div>
+
+                                <div className="space-y-1.5">
+                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Judul Agenda <span className="text-red-500">*</span></label>
+                                    <input 
+                                        type="text" 
+                                        required 
+                                        placeholder="Tulis judul agenda..." 
+                                        value={newTitle} 
+                                        onChange={(e) => setNewTitle(e.target.value)}
+                                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-2xl text-[12px] font-bold text-slate-800 placeholder-slate-350 focus:outline-none transition-all" 
+                                    />
+                                </div>
+
+                                <div className="space-y-1.5">
+                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Kategori</label>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {(['Event', 'Academic', 'Holiday', 'Holiday Staff'] as const).map(cat => (
+                                            <button
+                                                type="button"
+                                                key={cat}
+                                                onClick={() => setNewCategory(cat)}
+                                                className={cn(
+                                                    "py-2.5 rounded-xl border text-[10px] uppercase font-black tracking-wider transition-all cursor-pointer",
+                                                    newCategory === cat 
+                                                        ? "bg-indigo-600 border-indigo-700 text-white shadow-sm"
+                                                        : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                                                )}
+                                            >
+                                                {cat}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-1.5">
+                                        <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Mulai Kerja</label>
+                                        <input 
+                                            type="time" 
+                                            required 
+                                            value={newStartTime} 
+                                            onChange={(e) => setNewStartTime(e.target.value)}
+                                            className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl text-[11px] font-bold text-slate-800 focus:outline-none transition-all" 
+                                        />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Selesai</label>
+                                        <input 
+                                            type="time" 
+                                            required 
+                                            value={newEndTime} 
+                                            onChange={(e) => setNewEndTime(e.target.value)}
+                                            className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl text-[11px] font-bold text-slate-800 focus:outline-none transition-all" 
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Lokasi / Tempat</label>
+                                    <input 
+                                        type="text" 
+                                        required 
+                                        placeholder="Contoh: Ruang Kepala Sekolah, Aula" 
+                                        value={newLocation} 
+                                        onChange={(e) => setNewLocation(e.target.value)}
+                                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-2xl text-[12px] font-bold text-slate-800 focus:outline-none transition-all" 
+                                    />
+                                </div>
+
+                                <div className="space-y-1.5">
+                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Keterangan / Deskripsi</label>
+                                    <textarea 
+                                        rows={3} 
+                                        placeholder="Keterangan agenda..." 
+                                        value={newDescription} 
+                                        onChange={(e) => setNewDescription(e.target.value)}
+                                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-2xl text-[12px] font-bold text-slate-800 focus:outline-none transition-all resize-none" 
+                                    />
+                                </div>
+
+                                <div className="flex gap-3 pt-3 shrink-0">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowAddModal(false)}
+                                        className="flex-1 py-3 px-4 border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer text-center font-bold"
+                                    >
+                                        Batal
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        className="flex-1 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer text-center shadow-lg shadow-indigo-600/10 font-bold"
+                                    >
+                                        Simpan
+                                    </button>
+                                </div>
+                            </form>
                         </motion.div>
                     </div>
                 )}

@@ -26,6 +26,7 @@ import {
 import { Student, Aspect } from '../../../types';
 import { cn } from '../../../lib/utils';
 import { DashboardKPIMatrix } from './DashboardKPIMatrix';
+import { DashboardAppearanceSettings } from './DashboardAppearanceSettings';
 
 interface TeacherDashboardProps {
     students: Student[];
@@ -181,6 +182,8 @@ export const TeacherDashboard = ({
                                 <span className="text-[10px] font-black text-indigo-950">Ibu Sri Guruwati</span>
                             </div>
                         </div>
+
+                        <DashboardAppearanceSettings />
 
                         <button 
                             onClick={() => { if (setView) setView('students'); }}

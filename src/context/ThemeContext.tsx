@@ -1,6 +1,31 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { getSchoolProfile } from '../services/settingsService';
 
+function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
+  const cleanHex = hex.replace('#', '');
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(cleanHex.length === 3 ? cleanHex.split('').map(char => char + char).join('') : cleanHex);
+  return result ? {
+    r: parseInt(result[1], 16),
+    g: parseInt(result[2], 16),
+    b: parseInt(result[3], 16)
+  } : null;
+}
+
+function rgbToHex(r: number, g: number, b: number): string {
+  return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+
+function blendColor(hex: string, blendWithHex: string, percentage: number): string {
+  const c1 = hexToRgb(hex) || { r: 99, g: 102, b: 241 };
+  const c2 = hexToRgb(blendWithHex) || { r: 255, g: 255, b: 255 };
+  
+  const r = Math.round(c1.r * percentage + c2.r * (1 - percentage));
+  const g = Math.round(c1.g * percentage + c2.g * (1 - percentage));
+  const b = Math.round(c1.b * percentage + c2.b * (1 - percentage));
+  
+  return rgbToHex(Math.min(255, Math.max(0, r)), Math.min(255, Math.max(0, g)), Math.min(255, Math.max(0, b)));
+}
+
 export interface AppTheme {
   appearance: 'light';
   isMonochrome: boolean;
@@ -118,12 +143,41 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     } : theme;
 
+    const initialAccent = effectiveTheme.primaryColor;
+    root.style.setProperty('--color-primary', initialAccent);
+    root.style.setProperty('variabel--color-primary', initialAccent);
+    root.style.setProperty('--variabel-color-primary', initialAccent);
+    root.style.setProperty('--color-primary-50', blendColor(initialAccent, '#ffffff', 0.08));
+    root.style.setProperty('--color-primary-100', blendColor(initialAccent, '#ffffff', 0.15));
+    root.style.setProperty('--color-primary-200', blendColor(initialAccent, '#ffffff', 0.3));
+    root.style.setProperty('--color-primary-300', blendColor(initialAccent, '#ffffff', 0.5));
+    root.style.setProperty('--color-primary-400', blendColor(initialAccent, '#ffffff', 0.7));
+    root.style.setProperty('--color-primary-500', initialAccent);
+    root.style.setProperty('--color-primary-700', blendColor(initialAccent, '#000000', 0.85));
+    root.style.setProperty('--color-primary-800', blendColor(initialAccent, '#000000', 0.7));
+    root.style.setProperty('--color-primary-900', blendColor(initialAccent, '#000000', 0.55));
+    root.style.setProperty('--color-primary-950', blendColor(initialAccent, '#000000', 0.35));
+
     // FETCH ATOMIC SETTINGS FROM DB
     const syncWithProfile = async () => {
         const profile = await getSchoolProfile();
         
         const accent = profile?.accentColor || effectiveTheme.primaryColor;
         root.style.setProperty('--color-primary', accent);
+        root.style.setProperty('variabel--color-primary', accent);
+        root.style.setProperty('--variabel-color-primary', accent);
+        
+        // Generate and set shades dynamically so Tailwind v4 remapped colors automatically update
+        root.style.setProperty('--color-primary-50', blendColor(accent, '#ffffff', 0.08));
+        root.style.setProperty('--color-primary-100', blendColor(accent, '#ffffff', 0.15));
+        root.style.setProperty('--color-primary-200', blendColor(accent, '#ffffff', 0.3));
+        root.style.setProperty('--color-primary-300', blendColor(accent, '#ffffff', 0.5));
+        root.style.setProperty('--color-primary-400', blendColor(accent, '#ffffff', 0.7));
+        root.style.setProperty('--color-primary-500', accent);
+        root.style.setProperty('--color-primary-700', blendColor(accent, '#000000', 0.85));
+        root.style.setProperty('--color-primary-800', blendColor(accent, '#000000', 0.7));
+        root.style.setProperty('--color-primary-900', blendColor(accent, '#000000', 0.55));
+        root.style.setProperty('--color-primary-950', blendColor(accent, '#000000', 0.35));
         
         const cardBg = profile?.cardBackgroundColor || '#ffffff';
         root.style.setProperty('--card-bg', cardBg);

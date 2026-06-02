@@ -6,6 +6,7 @@ import {
 import { motion } from 'motion/react';
 import { cn } from '../../lib/utils';
 import { usePermissions } from '../../context/PermissionContext';
+import { APP_MODULES } from '../../registry/appModules';
 
 interface BottomNavProps {
     currentView: string;
@@ -28,36 +29,10 @@ export const BottomNavigation: React.FC<BottomNavProps> = ({ currentView, active
             ];
         }
 
-        if (userRole === 'ADMIN') {
-            return [
-                { id: 'dashboard', label: 'Monitor', icon: LayoutGrid },
-                { id: 'students', label: 'Siswa', icon: Users },
-                { id: 'staff', label: 'Guru', icon: BookOpen },
-                { id: 'finance', label: 'Keuangan', icon: Wallet },
-            ];
-        } else if (userRole === 'OPERATOR') {
-            return [
-                { id: 'dashboard', label: 'Tinjau', icon: LayoutGrid },
-                { id: 'attendance', label: 'Absen', icon: ClipboardList },
-                { id: 'inventory', label: 'Aset', icon: Package },
-                { id: 'calendar', label: 'Jadwal', icon: CalendarDays },
-            ];
-        } else if (userRole === 'MASTER' || userRole === 'SUPER_USER') {
-            return [
-                { id: 'dashboard', label: 'Kontrol', icon: LayoutGrid },
-                { id: 'students', label: 'Siswa', icon: Users },
-                { id: 'access-control', label: 'Hak Akses', icon: ShieldCheck },
-                { id: 'attendance', label: 'Absensi', icon: ClipboardList },
-            ];
-        } else {
-            // Default: TEACHER (Guru) Classroom grading & work flows
-            return [
-                { id: 'dashboard', label: 'Beranda', icon: LayoutGrid },
-                { id: 'students', label: 'Siswa', icon: Users },
-                { id: 'attendance', label: 'Absensi', icon: ClipboardList },
-                { id: 'calendar', label: 'Jadwal', icon: CalendarDays },
-            ];
-        }
+        return APP_MODULES
+            .filter(m => (m.enabled !== false) && m.showInBottomNav && (!m.requiredRoles || m.requiredRoles.includes(userRole as any)))
+            .sort((a,b) => (a.order || 0) - (b.order || 0))
+            .map(m => ({ id: m.id, label: m.name, icon: m.icon }));
     }, [userRole, activeStudentId]);
 
     return (

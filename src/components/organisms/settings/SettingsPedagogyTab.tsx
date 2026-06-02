@@ -62,7 +62,10 @@ export const SettingsPedagogyTab: React.FC<SettingsPedagogyTabProps> = ({
                 <div className="space-y-3">
                     {(['BB', 'MB', 'BSH', 'BSB'] as const).map(key => (
                         <div key={key} className="flex items-center gap-3 p-3 bg-white dark:bg-slate-800/20 rounded-xl border border-slate-200 dark:border-white/5">
-                            <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center text-[10px] font-black text-white shrink-0 shadow-sm", schoolProfile?.scaleColors?.[key] || "bg-slate-400")}>
+                            <div 
+                                className="w-10 h-10 rounded-lg flex items-center justify-center text-[10px] font-black text-white shrink-0 shadow-sm"
+                                style={{ backgroundColor: schoolProfile?.scaleColors?.[key] || '#94a3b8' }}
+                            >
                                 {key}
                             </div>
                             <div className="flex-1 space-y-2">

@@ -14,12 +14,14 @@ interface SettingsSyncTabProps {
         assessments: number;
         photos: number;
     };
+    exportData: () => void;
 }
 
 export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({ 
     schoolProfile, 
     setSchoolProfile,
-    dbStats
+    dbStats,
+    exportData
 }) => {
     const [logs, setLogs] = useState<SyncLog[]>([]);
     const [lastSuccessfulSync, setLastSuccessfulSync] = useState<SyncLog | null>(null);
@@ -157,6 +159,24 @@ export const SettingsSyncTab: React.FC<SettingsSyncTabProps> = ({
                     </div>
                 </MoleculeSettingsSection>
             )}
+
+            <MoleculeSettingsSection title="Lokal & Offline Backup" subtitle="Simpan data ke perangkat Anda">
+                <div className="bg-white dark:bg-slate-800/40 border border-slate-200 dark:border-white/5 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+                    <div className="space-y-1">
+                        <h4 className="text-[11px] font-black uppercase text-indigo-950 dark:text-indigo-200 leading-tight tracking-wider">One-Click Full Database Backup</h4>
+                        <p className="text-[10px] text-slate-500 font-bold leading-normal max-w-xl uppercase tracking-wider">
+                            Ekspor seluruh database lokal (Murid, Nilai, Foto Kegiatan, Agenda, AI, & Kanban) ke berkas aman .json untuk pemulihan instan kapan saja.
+                        </p>
+                    </div>
+                    <button
+                        onClick={exportData}
+                        className="px-6 py-3 shrink-0 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.97] text-white rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/15 cursor-pointer transition-all self-start md:self-auto"
+                    >
+                        <Archive size={14} />
+                        Download Backup (.json)
+                    </button>
+                </div>
+            </MoleculeSettingsSection>
 
             <MoleculeSettingsSection title="System Health Stats" subtitle="Aset tersimpan di perangkat">
                 <div className="grid grid-cols-3 gap-3">

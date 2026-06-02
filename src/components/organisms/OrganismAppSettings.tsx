@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Palette, Sparkles, School, Cloud, Settings as SettingsIcon, FileText, 
@@ -25,11 +25,12 @@ import { MoleculeTabButton } from '../molecules/SettingsMolecules';
 
 export const OrganismAppSettings: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
   const { theme, updateTheme, resetTheme } = useAppTheme();
-  const [activeTab, setActiveTab] = useState<'visual' | 'pedagogy' | 'identity' | 'signature' | 'sync' | 'advance'>('visual');
+  const [activeTab, setActiveTab] = useState<'pedagogy' | 'identity' | 'signature' | 'sync' | 'advance'>('pedagogy');
   const [schoolProfile, setSchoolProfile] = useState<SchoolProfile | null>(null);
   const [reportSettings, setReportSettings] = useState<ReportSettings | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [dbStats, setDbStats] = useState({ students: 0, assessments: 0, photos: 0 });
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     getSchoolProfile().then(setSchoolProfile);
@@ -65,17 +66,169 @@ export const OrganismAppSettings: React.FC<{ onClose?: () => void }> = ({ onClos
     setTimeout(() => setIsSaving(false), 800);
   };
 
+  const base64ToBlob = (base64String: string): Blob => {
+    try {
+      const arr = base64String.split(',');
+      const mime = arr[0].match(/:(.*?);/)![1];
+      const bstr = atob(arr[1]);
+      let n = bstr.length;
+      const u8arr = new Uint8Array(n);
+      while (n--) {
+        u8arr[n] = bstr.charCodeAt(n);
+      }
+      return new Blob([u8arr], { type: mime });
+    } catch (e) {
+      return new Blob([], { type: 'image/png' });
+    }
+  };
+
   const exportData = async () => {
-    const students = await db.students.toArray();
-    const assessments = await db.assessments.get('current');
-    const settings = await db.settings.toArray();
-    const downloadData = { app: 'KiddyAssess Pro', version: '3.0', exportDate: new Date().toISOString(), payload: { students, assessments: assessments?.data || {}, settings } };
-    const blob = new Blob([JSON.stringify(downloadData, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `KA_Backup_${new Date().toISOString().split('T')[0]}.json`;
-    a.click();
+    try {
+      const students = await db.students.toArray();
+      const assessments = await db.assessments.toArray();
+      const settings = await db.settings.toArray();
+      const narratives = await db.narratives.toArray();
+      const events = await db.events.toArray();
+      const tasks = await db.tasks.toArray();
+      const photosRaw = await db.photos.toArray();
+      
+      const photos = photosRaw.map(p => ({
+        id: p.id,
+        studentId: p.studentId,
+        aspectId: p.aspectId,
+        indicatorId: p.indicatorId,
+        previewUrl: p.previewUrl,
+        createdAt: p.createdAt
+      }));
+
+      const downloadData = { 
+        app: 'KiddyAssess Pro', 
+        version: '3.0', 
+        exportDate: new Date().toISOString(), 
+        payload: { 
+          students, 
+          assessments, 
+          settings, 
+          narratives, 
+          events, 
+          tasks, 
+          photos 
+        } 
+      };
+
+      const blob = new Blob([JSON.stringify(downloadData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `KA_Full_Backup_${new Date().toISOString().split('T')[0]}_${new Date().toTimeString().split(' ')[0].replace(/:/g, '')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error(err);
+      alert("Gagal mengekspor pencadangan penuh.");
+    }
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const backup = JSON.parse(text);
+
+      if (backup.app !== 'KiddyAssess Pro' && backup.app !== 'KiddyAssess') {
+        alert("FORMAT TIDAK VALID: Berkas ini bukan cadangan KiddyAssess.");
+        return;
+      }
+
+      if (!confirm(`KONFIRMASI RESTORASI: Anda akan menimpa seluruh database lokal dengan data cadangan tanggal ${new Date(backup.exportDate || Date.now()).toLocaleString('id-ID')}. Tindakan ini menghapus data saat ini. Lanjutkan?`)) {
+        return;
+      }
+
+      setIsSaving(true);
+      const payload = backup.payload;
+
+      // 1. Students
+      if (payload.students) {
+        await db.students.clear();
+        await db.students.bulkPut(payload.students);
+      }
+
+      // 2. Assessments
+      if (payload.assessments) {
+        await db.assessments.clear();
+        if (Array.isArray(payload.assessments)) {
+          await db.assessments.bulkPut(payload.assessments);
+        } else {
+          await db.assessments.put({ id: 'current', data: payload.assessments });
+        }
+      }
+
+      // 3. Settings
+      if (payload.settings) {
+        await db.settings.clear();
+        await db.settings.bulkPut(payload.settings);
+      }
+
+      // 4. Narratives
+      if (payload.narratives) {
+        await db.narratives.clear();
+        await db.narratives.bulkPut(payload.narratives);
+      }
+
+      // 5. Events
+      if (payload.events) {
+        await db.events.clear();
+        await db.events.bulkPut(payload.events);
+      }
+
+      // 6. Tasks
+      if (payload.tasks) {
+        await db.tasks.clear();
+        await db.tasks.bulkPut(payload.tasks);
+      }
+
+      // 7. Photos
+      if (payload.photos) {
+        await db.photos.clear();
+        const restoredPhotos = [];
+        for (const p of payload.photos) {
+          let photoBlob: Blob;
+          try {
+            if (p.previewUrl && p.previewUrl.startsWith('data:')) {
+              photoBlob = base64ToBlob(p.previewUrl);
+            } else {
+              photoBlob = new Blob([], { type: 'image/png' });
+            }
+          } catch (err) {
+            photoBlob = new Blob([], { type: 'image/png' });
+          }
+
+          restoredPhotos.push({
+            id: p.id,
+            studentId: p.studentId,
+            aspectId: p.aspectId,
+            indicatorId: p.indicatorId,
+            blob: photoBlob,
+            previewUrl: p.previewUrl,
+            createdAt: p.createdAt
+          });
+        }
+        if (restoredPhotos.length > 0) {
+          await db.photos.bulkPut(restoredPhotos);
+        }
+      }
+
+      alert("RESTORASI BERHASIL: Seluruh database berhasil dipulihkan!");
+      window.location.reload();
+    } catch (err) {
+      console.error(err);
+      alert("GAGAL RESTORASI: Berkas tidak didukung atau rusak.");
+    } finally {
+      setIsSaving(false);
+      if (e.target) e.target.value = '';
+    }
   };
 
   const clearData = async () => {
@@ -83,6 +236,9 @@ export const OrganismAppSettings: React.FC<{ onClose?: () => void }> = ({ onClos
         await db.students.clear();
         await db.assessments.clear();
         await db.photos.clear();
+        await db.events.clear();
+        await db.tasks.clear();
+        await db.narratives.clear();
         window.location.reload();
     }
   };
@@ -97,7 +253,6 @@ export const OrganismAppSettings: React.FC<{ onClose?: () => void }> = ({ onClos
                 </div>
             </div>
             <div className="flex-1 p-3 flex md:flex-col gap-1 overflow-x-auto md:overflow-x-visible custom-scrollbar">
-                <MoleculeTabButton active={activeTab === 'visual'} onClick={() => setActiveTab('visual')} icon={<Palette size={18} />} label="Gaya Visual" desc="Warna & Tampilan" />
                 <MoleculeTabButton active={activeTab === 'pedagogy'} onClick={() => setActiveTab('pedagogy')} icon={<Sparkles size={18} />} label="Fitur & AI" desc="Utilitas Guru" />
                 <MoleculeTabButton active={activeTab === 'identity'} onClick={() => setActiveTab('identity')} icon={<School size={18} />} label="Profil Sekolah" desc="Identitas Resmi" />
                 <MoleculeTabButton active={activeTab === 'signature'} onClick={() => setActiveTab('signature')} icon={<PenTool size={18} />} label="Ttd & Stempel" desc="Atur Stempel Resmi" />
@@ -115,7 +270,7 @@ export const OrganismAppSettings: React.FC<{ onClose?: () => void }> = ({ onClos
         <main className="flex-1 flex flex-col min-w-0 bg-white overflow-hidden">
             <header className="px-6 py-4 flex items-center justify-between shrink-0 border-b border-slate-200 bg-white shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] z-10">
                 <h2 className="text-sm font-black uppercase tracking-widest text-slate-900">
-                    {activeTab === 'visual' && "Tampilan & Visual"} {activeTab === 'pedagogy' && "AI & Pelaporan"} {activeTab === 'identity' && "Profil Sekolah"} {activeTab === 'signature' && "Ttd & Stempel Resmi"} {activeTab === 'sync' && "Cloud Sync"} {activeTab === 'advance' && "System Admin"}
+                    {activeTab === 'pedagogy' && "AI & Pelaporan"} {activeTab === 'identity' && "Profil Sekolah"} {activeTab === 'signature' && "Ttd & Stempel Resmi"} {activeTab === 'sync' && "Cloud Sync"} {activeTab === 'advance' && "System Admin"}
                 </h2>
                 {onClose && (
                     <button onClick={onClose} className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center hover:bg-slate-100 text-slate-400 transition-colors">
@@ -126,13 +281,13 @@ export const OrganismAppSettings: React.FC<{ onClose?: () => void }> = ({ onClos
 
             <div className="flex-1 overflow-y-auto p-6 md:p-10 custom-scrollbar">
                 <div className="max-w-4xl mx-auto h-full">
-                    {activeTab === 'visual' && <SettingsVisualTab theme={theme} updateTheme={updateTheme} schoolProfile={schoolProfile} setSchoolProfile={setSchoolProfile} />}
                     {activeTab === 'pedagogy' && <SettingsPedagogyTab schoolProfile={schoolProfile} setSchoolProfile={setSchoolProfile} />}
                     {activeTab === 'identity' && schoolProfile && <SettingsIdentityTab schoolProfile={schoolProfile} setSchoolProfile={setSchoolProfile} />}
                     {activeTab === 'signature' && schoolProfile && <SettingsSignatureTab schoolProfile={schoolProfile} setSchoolProfile={setSchoolProfile} />}
-                    {activeTab === 'sync' && <SettingsSyncTab schoolProfile={schoolProfile} setSchoolProfile={setSchoolProfile} dbStats={dbStats} />}
-                    {activeTab === 'advance' && <SettingsAdvanceTab dbStats={dbStats} exportData={exportData} importData={() => alert('Feature coming soon')} clearDb={clearData} resetVisuals={resetTheme} />}
+                    {activeTab === 'sync' && <SettingsSyncTab schoolProfile={schoolProfile} setSchoolProfile={setSchoolProfile} dbStats={dbStats} exportData={exportData} />}
+                    {activeTab === 'advance' && <SettingsAdvanceTab dbStats={dbStats} exportData={exportData} importData={() => fileInputRef.current?.click()} clearDb={clearData} resetVisuals={resetTheme} />}
                 </div>
+                <input type="file" ref={fileInputRef} onChange={handleImportFile} accept=".json" className="hidden" />
             </div>
 
             <footer className="px-6 py-4 border-t border-slate-200 bg-white flex items-center justify-between shrink-0">

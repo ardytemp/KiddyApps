@@ -102,6 +102,13 @@ export const StudentManagerNavigation: React.FC<StudentManagerNavigationProps> =
                     iconColor: 'text-indigo-600 font-bold',
                     label: '📋 E-Kanban Sekolah' 
                 };
+            case 'module-manager':
+                return { 
+                    icon: Settings, 
+                    iconBg: 'bg-indigo-100 dark:bg-indigo-950', 
+                    iconColor: 'text-indigo-500 font-bold',
+                    label: '⚙️ Manajemen Modul' 
+                };
             default:
                 return { 
                     icon: Settings, 

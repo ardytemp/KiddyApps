@@ -81,7 +81,7 @@ export function OrganismCurriculumAssessment({
       <div className="max-w-4xl mx-auto px-2 flex-1 w-full">
         
         {/* Progress Tracker Banner (Google Developer style: solid card, clean stats) */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800/80 rounded-xl p-2.5 px-4 mb-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm text-left">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-xl p-2.5 px-4 mb-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm text-left">
           <div>
             <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-0.5">PROGRESS KOKURIKULER</span>
             <span className="text-xs font-black text-slate-800 dark:text-white leading-tight">
@@ -120,7 +120,7 @@ export function OrganismCurriculumAssessment({
               "flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[9px] font-black uppercase tracking-tight transition-all shadow-xs cursor-pointer",
               isEditingMode 
                 ? "bg-orange-500 text-white shadow-orange-500/20" 
-                : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-705"
+                : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
             )}
           >
             <Settings size={10} className={cn(isEditingMode && "animate-spin-slow")} />
@@ -169,7 +169,7 @@ export function OrganismCurriculumAssessment({
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: index * 0.01 }}
-                  className="group flex flex-col md:flex-row md:items-center gap-2.5 p-2.5 px-3.5 bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-xl shadow-xs transition-all hover:bg-slate-50/50 dark:hover:bg-slate-800/15 hover:border-slate-250 dark:hover:border-slate-755 text-left"
+                  className="group flex flex-col md:flex-row md:items-center gap-2.5 p-2.5 px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xs transition-all hover:bg-slate-50/50 dark:hover:bg-slate-800/15 hover:border-slate-300 dark:hover:bg-slate-800 text-left"
                 >
                   <div className="flex items-start gap-2.5 flex-1 overflow-hidden">
                     <div 

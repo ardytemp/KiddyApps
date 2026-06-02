@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
+import { useAuth } from '../../../context/AuthContext';
 import { 
     Cpu, 
     ShieldCheck, 
@@ -16,6 +17,7 @@ import {
 import { Card, Badge, Button } from '../../atoms/UIPrimitives';
 import { cn } from '../../../lib/utils';
 import { Student } from '../../../types';
+import { DashboardAppearanceSettings } from './DashboardAppearanceSettings';
 
 interface MasterDashboardProps {
     setView?: (view: string) => void;
@@ -28,6 +30,7 @@ interface MasterDashboardProps {
 }
 
 export const MasterDashboard = ({ setView, students = [], events = [], tasks = [], aspects = [], assessments = {}, users = [] }: MasterDashboardProps) => {
+    const { user } = useAuth();
     const upcomingEvents = events.filter(e => new Date(e.date) >= new Date()).length;
     const pendingTasks = tasks.filter(t => t.status !== 'DONE').length;
     const userCount = users.length;
@@ -39,30 +42,38 @@ export const MasterDashboard = ({ setView, students = [], events = [], tasks = [
                 <div className="absolute top-4 right-16 opacity-10 select-none text-4xl animate-bounce-slow">⚙️</div>
                 
                 <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10 text-left">
-                    <div>
-                        <div className="flex items-center gap-2 mb-2">
-                            <span className="text-[10px] font-extrabold tracking-widest text-[#7EC8E3] uppercase bg-slate-50 px-2 py-0.5 rounded-md border border-slate-100">
-                                Ruang Kontrol Utama Master
-                            </span>
-                            <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
+                    <div className="flex items-center gap-4">
+                        {user?.photoURL && (
+                            <img src={user.photoURL} alt={user.displayName || 'Me'} className="w-12 h-12 rounded-full border-2 border-indigo-100" />
+                        )}
+                        <div>
+                            <div className="flex items-center gap-2 mb-2">
+                                <span className="text-[10px] font-extrabold tracking-widest text-[#7EC8E3] uppercase bg-slate-50 px-2 py-0.5 rounded-md border border-slate-100">
+                                    Ruang Kontrol Utama Master
+                                </span>
+                                <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
+                            </div>
+                            <h2 className="text-xl sm:text-2xl font-black text-indigo-950 tracking-tight">
+                                Halo, {user?.displayName || 'Master'} 🚀
+                            </h2>
+                            <p className="text-xs text-slate-500 tracking-wide mt-1 font-medium italic">
+                                {user?.email} • Administrator Sistem
+                            </p>
                         </div>
-                        <h2 className="text-xl sm:text-2xl font-black text-indigo-950 tracking-tight">
-                            Sistem Utama KiddyApps 🚀
-                        </h2>
-                        <p className="text-xs text-slate-500 tracking-wide mt-1 font-medium italic">
-                            Administrator Sistem: Akses kendali inti, autentikasi, hak akses, dan mesin AI.
-                        </p>
                     </div>
 
-                    <div className="flex items-center gap-2.5 bg-indigo-50 p-2 rounded-2xl border border-indigo-100 text-xs text-left">
-                        <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-indigo-600 shadow-sm">
-                            <Cpu size={20} />
-                        </div>
-                        <div className="pr-4">
-                            <span className="text-[8px] font-black text-indigo-800 block leading-tight">SYSTEM HEALTH</span>
-                            <span className="text-[11px] font-black text-indigo-950 uppercase mt-0.5">
-                                100% ONLINE / SAFE
-                            </span>
+                    <div className="flex items-center gap-3 shrink-0">
+                        <DashboardAppearanceSettings />
+                        <div className="flex items-center gap-2.5 bg-indigo-50 p-2 rounded-2xl border border-indigo-100 text-xs text-left">
+                            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-indigo-600 shadow-sm">
+                                <Cpu size={20} />
+                            </div>
+                            <div className="pr-4">
+                                <span className="text-[8px] font-black text-indigo-800 block leading-tight">SYSTEM HEALTH</span>
+                                <span className="text-[11px] font-black text-indigo-950 uppercase mt-0.5">
+                                    100% ONLINE / SAFE
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>

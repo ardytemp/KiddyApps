@@ -200,7 +200,7 @@ export const AttendanceModule = ({ students = [], onEditStudent }: AttendanceMod
 
                 {/* Interactive Tactile Workspace Grid (Min 44px round check buttons) */}
                 <div className="bg-white border border-black/5 rounded-[24px] overflow-hidden shadow-sm">
-                    <div className="grid grid-cols-[1fr_auto_auto_auto] gap-2 px-6 py-4 bg-slate-50 border-b border-slate-100 font-extrabold text-[9px] text-slate-400 uppercase tracking-widest text-left select-none">
+                    <div className="hidden sm:grid grid-cols-[1fr_auto_auto_auto] gap-2 px-6 py-4 bg-slate-50 border-b border-slate-100 font-extrabold text-[9px] text-slate-400 uppercase tracking-widest text-left select-none">
                         <span>Nama Lengkap Murid</span>
                         <span className="w-16 text-center text-emerald-500 truncate">HADIR (H)</span>
                         <span className="w-16 text-center text-amber-500 truncate">TELAT (T)</span>
@@ -211,9 +211,9 @@ export const AttendanceModule = ({ students = [], onEditStudent }: AttendanceMod
                         {filteredStudents.map(student => (
                             <div 
                                 key={student.id} 
-                                className="grid grid-cols-[1fr_auto_auto_auto] gap-2 items-center px-6 py-4 hover:bg-slate-50/50 transition-colors text-left"
+                                className="flex flex-col sm:grid sm:grid-cols-[1fr_auto_auto_auto] gap-3 sm:gap-2 items-start sm:items-center px-4 py-3.5 sm:px-6 sm:py-4 hover:bg-slate-50/50 transition-colors text-left"
                             >
-                                <div className="min-w-0">
+                                <div className="min-w-0 w-full">
                                     <div className="font-black text-indigo-950 uppercase tracking-tight text-xs sm:text-sm truncate">
                                         {student.name}
                                     </div>
@@ -222,45 +222,50 @@ export const AttendanceModule = ({ students = [], onEditStudent }: AttendanceMod
                                     </div>
                                 </div>
 
-                                {/* Tactile Checkbuttons - Touch optimized width and height */}
-                                <button
-                                    onClick={() => setAttendance(p => ({ ...p, [student.id]: 'present' }))}
-                                    className={cn(
-                                        "w-12 sm:w-16 h-11 rounded-xl flex items-center justify-center transition-all shadow-sm cursor-pointer border shrink-0 outline-none focus:ring-2 focus:ring-emerald-300",
-                                        attendance[student.id] === 'present' 
-                                            ? "bg-emerald-500 border-emerald-500 text-white" 
-                                            : "bg-white border-slate-200 text-slate-300 hover:bg-emerald-50 hover:text-emerald-500"
-                                    )}
-                                    title="Tandai Hadir"
-                                >
-                                    <CheckCircle size={20} />
-                                </button>
-                                
-                                <button
-                                    onClick={() => setAttendance(p => ({ ...p, [student.id]: 'late' }))}
-                                    className={cn(
-                                        "w-12 sm:w-16 h-11 rounded-xl flex items-center justify-center transition-all shadow-sm cursor-pointer border shrink-0 outline-none focus:ring-2 focus:ring-amber-300",
-                                        attendance[student.id] === 'late' 
-                                            ? "bg-amber-500 border-amber-500 text-white" 
-                                            : "bg-white border-slate-200 text-slate-300 hover:bg-amber-50 hover:text-amber-500"
-                                    )}
-                                    title="Tandai Telat"
-                                >
-                                    <Clock size={18} />
-                                </button>
+                                {/* Tactile Checkbuttons - Responsive layout & size */}
+                                <div className="flex items-center gap-2 w-full sm:w-auto">
+                                    <button
+                                        onClick={() => setAttendance(p => ({ ...p, [student.id]: 'present' }))}
+                                        className={cn(
+                                            "flex-1 sm:w-16 h-11 rounded-xl flex items-center justify-center gap-1.5 sm:gap-0 transition-all shadow-sm cursor-pointer border shrink-0 outline-none focus:ring-2 focus:ring-emerald-300",
+                                            attendance[student.id] === 'present' 
+                                                ? "bg-emerald-500 border-emerald-500 text-white font-black" 
+                                                : "bg-white border-slate-200 text-slate-400 hover:bg-emerald-50 hover:text-emerald-500"
+                                        )}
+                                        title="Tandai Hadir"
+                                    >
+                                        <CheckCircle size={18} />
+                                        <span className="text-[10px] font-black uppercase sm:hidden">Hadir</span>
+                                    </button>
+                                    
+                                    <button
+                                        onClick={() => setAttendance(p => ({ ...p, [student.id]: 'late' }))}
+                                        className={cn(
+                                            "flex-1 sm:w-16 h-11 rounded-xl flex items-center justify-center gap-1.5 sm:gap-0 transition-all shadow-sm cursor-pointer border shrink-0 outline-none focus:ring-2 focus:ring-amber-300",
+                                            attendance[student.id] === 'late' 
+                                                ? "bg-amber-500 border-amber-500 text-white font-black" 
+                                                : "bg-white border-slate-200 text-slate-400 hover:bg-amber-50 hover:text-amber-500"
+                                        )}
+                                        title="Tandai Telat"
+                                    >
+                                        <Clock size={16} />
+                                        <span className="text-[10px] font-black uppercase sm:hidden">Telat</span>
+                                    </button>
 
-                                <button
-                                    onClick={() => setAttendance(p => ({ ...p, [student.id]: 'absent' }))}
-                                    className={cn(
-                                        "w-12 sm:w-16 h-11 rounded-xl flex items-center justify-center transition-all shadow-sm cursor-pointer border shrink-0 outline-none focus:ring-2 focus:ring-rose-300",
-                                        attendance[student.id] === 'absent' 
-                                            ? "bg-rose-500 border-rose-500 text-white" 
-                                            : "bg-white border-slate-200 text-slate-300 hover:bg-rose-50 hover:text-rose-500"
-                                    )}
-                                    title="Tandai Alfa"
-                                >
-                                    <XCircle size={20} />
-                                </button>
+                                    <button
+                                        onClick={() => setAttendance(p => ({ ...p, [student.id]: 'absent' }))}
+                                        className={cn(
+                                            "flex-1 sm:w-16 h-11 rounded-xl flex items-center justify-center gap-1.5 sm:gap-0 transition-all shadow-sm cursor-pointer border shrink-0 outline-none focus:ring-2 focus:ring-rose-300",
+                                            attendance[student.id] === 'absent' 
+                                                ? "bg-rose-500 border-rose-500 text-white font-black" 
+                                                : "bg-white border-slate-200 text-slate-400 hover:bg-rose-50 hover:text-rose-500"
+                                        )}
+                                        title="Tandai Alfa"
+                                    >
+                                        <XCircle size={18} />
+                                        <span className="text-[10px] font-black uppercase sm:hidden">Alfa</span>
+                                    </button>
+                                </div>
                             </div>
                         ))}
 

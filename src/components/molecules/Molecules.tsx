@@ -20,7 +20,7 @@ export function MoleculeScaleSelector({ currentValue, onSelect }: MoleculeScaleS
       {options.map((opt) => (
         <div key={opt} className="flex-1">
           <AtomScaleButton
-            label={schoolProfile?.scaleLabels?.[opt] || opt}
+            label={opt}
             variant={opt}
             active={currentValue === opt}
             onClick={() => onSelect(opt)}
@@ -55,13 +55,13 @@ export function MoleculeStudentCard({ name, studentClass, semester, photoUrl, pr
       className={cn(
         "p-2.5 rounded-2xl border transition-all duration-300 cursor-pointer flex items-center gap-3 shadow-sm",
         active 
-          ? "bg-[#AEE6FF]/10 border-[#7EC8E3] ring-1 ring-[#7EC8E3] shadow-md" 
-          : "bg-white border-black/5 hover:bg-slate-50 hover:border-slate-200"
+          ? "bg-indigo-50 border-indigo-400 dark:bg-indigo-950/40 dark:border-indigo-800 ring-1 ring-indigo-500/20 shadow-md" 
+          : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800/50"
       )}
     >
       <div className={cn(
         "w-10 h-10 rounded-xl flex items-center justify-center text-white font-black text-xs shrink-0 shadow-inner overflow-hidden relative",
-        active ? "bg-[#7EC8E3]" : "bg-slate-50 border border-slate-100 text-slate-300"
+        active ? "bg-indigo-600 dark:bg-indigo-700" : "bg-slate-50 border border-slate-100 dark:bg-slate-800 dark:border-slate-700 text-slate-300 dark:text-slate-600"
       )}>
         {photoUrl ? (
           <img 
@@ -80,7 +80,7 @@ export function MoleculeStudentCard({ name, studentClass, semester, photoUrl, pr
       <div className="grow overflow-hidden text-left">
         <div className={cn(
           "text-[11px] font-black truncate leading-tight mb-1",
-          active ? "text-indigo-950" : "text-black"
+          active ? "text-indigo-950 dark:text-indigo-100" : "text-slate-900 dark:text-slate-100"
         )}>{name}</div>
         
         <div className="flex items-center gap-2">
@@ -91,15 +91,15 @@ export function MoleculeStudentCard({ name, studentClass, semester, photoUrl, pr
                 )} />
                 <span className={cn(
                   "text-[8px] uppercase tracking-tight font-extrabold",
-                  active ? "text-indigo-800" : "text-slate-400"
+                  active ? "text-indigo-800 dark:text-indigo-300" : "text-slate-500 dark:text-slate-400"
                 )}>
                   {studentClass} • Smt {semester}
                 </span>
             </div>
-            <span className="text-[10px] font-black ml-auto opacity-40 tabular-nums">{Math.round(progress)}%</span>
+            <span className="text-[10px] font-black ml-auto text-slate-600 dark:text-slate-400 tabular-nums">{Math.round(progress)}%</span>
         </div>
         
-        <div className="w-full h-1 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
+        <div className="w-full h-1 bg-slate-100 dark:bg-slate-800 rounded-full mt-1.5 overflow-hidden">
             <div 
                 className="h-full rounded-full transition-all duration-500"
                 style={{ 

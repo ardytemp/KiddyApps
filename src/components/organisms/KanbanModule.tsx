@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import { 
   ClipboardList, 
   Trash2, 
@@ -22,6 +23,8 @@ import { KanbanTask } from '../../types';
 import { syncService } from '../../lib/firebaseService';
 import { useAuth } from '../../context/AuthContext';
 import { usePermissions } from '../../context/PermissionContext';
+import { TaskCard } from './KanbanModule/TaskCard';
+import { TaskForm } from './KanbanModule/TaskForm';
 
 export function KanbanModule({ tasks, setTasks }: { tasks: KanbanTask[], setTasks: React.Dispatch<React.SetStateAction<KanbanTask[]>> }) {
   const { user } = useAuth();
@@ -363,8 +366,8 @@ export function KanbanModule({ tasks, setTasks }: { tasks: KanbanTask[], setTask
             {todoTasks.length === 0 ? (
               <div className="text-center py-8 text-slate-400 text-[11px] font-semibold uppercase">Belum ada tugas</div>
             ) : (
-              todoTasks.map(t => (
-                <TaskCard key={t.id} task={t} canMove={canMoveTask} onMove={handleMoveTaskStatus} onDelete={handleDeleteTask} />
+              todoTasks.map((t, idx) => (
+                <TaskCard key={t.id} task={t} index={idx} canMove={canMoveTask} onMove={handleMoveTaskStatus} onDelete={handleDeleteTask} />
               ))
             )}
           </div>
@@ -386,8 +389,8 @@ export function KanbanModule({ tasks, setTasks }: { tasks: KanbanTask[], setTask
             {inProgressTasks.length === 0 ? (
               <div className="text-center py-8 text-slate-400 text-[11px] font-semibold uppercase">Tidak ada proses aktif</div>
             ) : (
-              inProgressTasks.map(t => (
-                <TaskCard key={t.id} task={t} canMove={canMoveTask} onMove={handleMoveTaskStatus} onDelete={handleDeleteTask} />
+              inProgressTasks.map((t, idx) => (
+                <TaskCard key={t.id} task={t} index={idx} canMove={canMoveTask} onMove={handleMoveTaskStatus} onDelete={handleDeleteTask} />
               ))
             )}
           </div>
@@ -409,8 +412,8 @@ export function KanbanModule({ tasks, setTasks }: { tasks: KanbanTask[], setTask
             {doneTasks.length === 0 ? (
               <div className="text-center py-8 text-slate-400 text-[11px] font-semibold uppercase">Belum ada tugas selesai</div>
             ) : (
-              doneTasks.map(t => (
-                <TaskCard key={t.id} task={t} canMove={canMoveTask} onMove={handleMoveTaskStatus} onDelete={handleDeleteTask} />
+              doneTasks.map((t, idx) => (
+                <TaskCard key={t.id} task={t} index={idx} canMove={canMoveTask} onMove={handleMoveTaskStatus} onDelete={handleDeleteTask} />
               ))
             )}
           </div>
@@ -418,232 +421,25 @@ export function KanbanModule({ tasks, setTasks }: { tasks: KanbanTask[], setTask
 
       </div>
 
-      {/* ADD TASK MODAL POPOVER */}
-      {isAddOpen && (
-        <div id="modal-add-task-outer" className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white border-2 border-indigo-200 rounded-3xl max-w-md w-full p-5 space-y-3 shadow-2xl relative">
-            
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest">📝 Tambah Tugas E-Kanban</h3>
-              <button 
-                onClick={() => setIsAddOpen(false)}
-                className="text-slate-400 hover:text-slate-700 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-black"
-                style={{ minHeight: '44px', minWidth: '44px' }}
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateTask} className="space-y-3">
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Judul Aktivitas *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Contoh: Cetak Raport Semester Genap"
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  style={{ minHeight: '44px' }}
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Deskripsi Lengkap *</label>
-                <textarea
-                  required
-                  rows={3}
-                  placeholder="Deskripsikan detail langkah pengerjaan..."
-                  value={newDescription}
-                  onChange={(e) => setNewDescription(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Prioritas</label>
-                  <select
-                    value={newPriority}
-                    onChange={(e) => setNewPriority(e.target.value as any)}
-                    className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700"
-                    style={{ minHeight: '44px' }}
-                  >
-                    <option value="LOW">🔹 RENDAH (LOW)</option>
-                    <option value="MEDIUM">🔸 SEDANG (MEDIUM)</option>
-                    <option value="HIGH">❗ TINGGI (HIGH)</option>
-                  </select>
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Kategori</label>
-                  <select
-                    value={newCategory}
-                    onChange={(e) => setNewCategory(e.target.value)}
-                    className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700"
-                    style={{ minHeight: '44px' }}
-                  >
-                    {categories.map(cat => (
-                      <option key={cat} value={cat}>{cat}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Penanggung Jawab (Optional)</label>
-                <input
-                  type="text"
-                  placeholder="Contoh: Guru Kelas B1"
-                  value={newAssignedTo}
-                  onChange={(e) => setNewAssignedTo(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  style={{ minHeight: '44px' }}
-                />
-              </div>
-
-              <div className="flex gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddOpen(false)}
-                  className="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-black uppercase tracking-wider transition-all"
-                  style={{ minHeight: '44px' }}
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={formSubmitting}
-                  className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50"
-                  style={{ minHeight: '44px' }}
-                >
-                  {formSubmitting ? 'Menyimpan...' : 'Simpan Tugas'}
-                </button>
-              </div>
-
-            </form>
-
-          </div>
-        </div>
-      )}
+      <TaskForm 
+        isAddOpen={isAddOpen}
+        setIsAddOpen={setIsAddOpen}
+        handleCreateTask={handleCreateTask}
+        newTitle={newTitle}
+        setNewTitle={setNewTitle}
+        newDescription={newDescription}
+        setNewDescription={setNewDescription}
+        newPriority={newPriority}
+        setNewPriority={setNewPriority}
+        newCategory={newCategory}
+        setNewCategory={setNewCategory}
+        newAssignedTo={newAssignedTo}
+        setNewAssignedTo={setNewAssignedTo}
+        formSubmitting={formSubmitting}
+        categories={categories}
+      />
 
     </div>
   );
 }
 
-// SINGLE CONCISE TASK CARD COMPONENT
-interface TaskCardProps {
-  key?: React.Key;
-  task: KanbanTask;
-  canMove: boolean;
-  onMove: (task: KanbanTask, nextStatus: 'TODO' | 'IN_PROGRESS' | 'DONE') => Promise<void> | void;
-  onDelete: (task: KanbanTask) => Promise<void> | void;
-}
-
-function TaskCard({ task, canMove, onMove, onDelete }: TaskCardProps) {
-  // Priority tags design helper
-  const priorityInfo = (() => {
-    switch (task.priority) {
-      case 'HIGH':
-        return { bg: 'bg-rose-100 border-rose-300', text: 'text-rose-800', label: 'TINGGI' };
-      case 'LOW':
-        return { bg: 'bg-sky-100 border-sky-300', text: 'text-sky-800', label: 'RENDAH' };
-      default:
-        return { bg: 'bg-amber-100 border-amber-300', text: 'text-amber-800', label: 'SEDANG' };
-    }
-  })();
-
-  const formatTime = (ts: number) => {
-    const d = new Date(ts);
-    return `${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  };
-
-  return (
-    <div className="bg-white border-2 border-slate-200 hover:border-indigo-400 p-3 rounded-2xl shadow-xs transition-all flex flex-col space-y-2">
-      
-      {/* Category Indicator & Delete */}
-      <div className="flex items-center justify-between">
-        <span className="text-[8px] font-black tracking-widest uppercase px-2 py-0.5 bg-slate-100 text-slate-800 rounded-md">
-          🏷️ {task.category}
-        </span>
-
-        <button 
-          onClick={() => onDelete(task)}
-          className="p-1.5 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-lg transition-colors"
-          style={{ minHeight: '38px', minWidth: '38px' }}
-        >
-          <Trash2 size={14} />
-        </button>
-      </div>
-
-      <div className="space-y-1">
-        <h4 className="text-xs font-black text-slate-900 leading-tight uppercase tracking-tight break-words">{task.title}</h4>
-        <p className="text-[11px] text-slate-700 leading-normal line-clamp-3 break-words">{task.description}</p>
-      </div>
-
-      {/* Metadata & Priority row */}
-      <div className="flex flex-wrap gap-1 items-center justify-between pt-1">
-        
-        {/* Priority Badge */}
-        <span className={`text-[8px] font-black uppercase border px-1.5 py-0.5 rounded-md ${priorityInfo.bg} ${priorityInfo.text}`}>
-          {priorityInfo.label}
-        </span>
-
-        {/* PIC details */}
-        {task.assignedTo && (
-          <span className="text-[9px] font-bold text-slate-600 bg-slate-50 border border-slate-200 px-1.5 py-0.5 rounded-md flex items-center gap-1">
-            <Users size={10} className="text-slate-500" />
-            PIC: {task.assignedTo}
-          </span>
-        )}
-
-      </div>
-
-      <div className="h-[1px] bg-slate-100" />
-
-      {/* Footer log creators & movement */}
-      <div className="flex items-center justify-between text-[9px] text-slate-500 font-bold">
-        <div className="flex flex-col">
-          <span>Oleh: <span className="text-indigo-700 font-black">{task.createdBy}</span> ({task.creatorRole})</span>
-          <span className="flex items-center gap-1 text-[8px] text-slate-400 mt-0.5">
-            <Calendar size={8} /> {formatTime(task.createdAt)}
-          </span>
-        </div>
-
-        {/* Status movement triggers */}
-        <div className="flex items-center gap-1 justify-end">
-          {canMove ? (
-            <>
-              {task.status !== 'TODO' && (
-                <button
-                  onClick={() => onMove(task, task.status === 'DONE' ? 'IN_PROGRESS' : 'TODO')}
-                  title="Pindahkan Mundur"
-                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 w-7 h-7 rounded-lg flex items-center justify-center border border-slate-300 cursor-pointer active:scale-90 transition-all touch-action"
-                  style={{ minHeight: '36px', minWidth: '36px' }}
-                >
-                  <ChevronLeft size={14} />
-                </button>
-              )}
-              {task.status !== 'DONE' && (
-                <button
-                  onClick={() => onMove(task, task.status === 'TODO' ? 'IN_PROGRESS' : 'DONE')}
-                  title="Pindahkan Maju"
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer active:scale-90 transition-all touch-action"
-                  style={{ minHeight: '36px', minWidth: '36px' }}
-                >
-                  <ChevronRight size={14} />
-                </button>
-              )}
-            </>
-          ) : (
-            <div className="flex items-center gap-0.5 text-slate-400 font-black cursor-not-allowed text-[8px]" title="Akses terkunci">
-              <Lock size={9} />
-              <span>TERKUNCI</span>
-            </div>
-          )}
-        </div>
-      </div>
-
-    </div>
-  );
-}

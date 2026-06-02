@@ -25,7 +25,7 @@ export interface NarrativeEntry {
   updatedAt: number;
 }
 
-export interface Event {
+export interface AppEvent {
   id: string;
   title: string;
   date: string;
@@ -42,7 +42,7 @@ export class KiddyDatabase extends Dexie {
   photos!: Table<AssessmentPhoto>;
   settings!: Table<AppSettings>;
   narratives!: Table<NarrativeEntry>;
-  events!: Table<Event>; // Add this line
+  events!: Table<AppEvent>; // Add this line
   tasks!: Table<KanbanTask>;
 
   constructor() {
@@ -87,11 +87,11 @@ export async function loadAssessments(): Promise<StudentAssessment> {
 }
 
 // Events helpers
-export async function saveEvents(events: Event[]) {
+export async function saveEvents(events: AppEvent[]) {
   return await db.events.bulkPut(events);
 }
 
-export async function loadEvents(): Promise<Event[]> {
+export async function loadEvents(): Promise<AppEvent[]> {
   return await db.events.toArray();
 }
 

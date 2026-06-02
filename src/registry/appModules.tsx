@@ -12,23 +12,28 @@ import {
     Settings2,
     CheckCircle2,
     ShieldCheck,
-    ClipboardList
+    ClipboardList,
+    Settings,
+    User
 } from 'lucide-react';
 import { AppModule } from '../types';
 
-import { OrganismDashboard } from '../components/organisms/OrganismDashboard';
-import { OrganismStudentPage } from '../components/organisms/student-manager/OrganismStudentPage';
-import { OrganismAssessmentHub } from '../components/organisms/OrganismAssessmentHub';
-import { OrganismReportGenerator } from '../components/organisms/reports/OrganismReportGenerator';
-import { OrganismAppSettings } from '../components/organisms/OrganismAppSettings';
-import { AttendanceModule } from '../components/organisms/attendance/AttendanceModule';
+// Lazy load all modules
+const OrganismDashboard = React.lazy(() => import('../components/organisms/OrganismDashboard').then(m => ({ default: m.OrganismDashboard })));
+const OrganismStudentPage = React.lazy(() => import('../components/organisms/student-manager/OrganismStudentPage').then(m => ({ default: m.OrganismStudentPage })));
+const OrganismAssessmentHub = React.lazy(() => import('../components/organisms/OrganismAssessmentHub').then(m => ({ default: m.OrganismAssessmentHub })));
+const OrganismReportGenerator = React.lazy(() => import('../components/organisms/reports/OrganismReportGenerator').then(m => ({ default: m.OrganismReportGenerator })));
+const OrganismAppSettings = React.lazy(() => import('../components/organisms/OrganismAppSettings').then(m => ({ default: m.OrganismAppSettings })));
+const AttendanceModule = React.lazy(() => import('../components/organisms/attendance/AttendanceModule').then(m => ({ default: m.AttendanceModule })));
 
-import { StaffModule } from '../components/organisms/admin/StaffModule';
-import { FinanceModule } from '../components/organisms/admin/FinanceModule';
-import { InventoryModule } from '../components/organisms/admin/InventoryModule';
-import { AccessControlModule } from '../components/organisms/admin/AccessControlModule';
-import { CalendarModule } from '../components/organisms/admin/CalendarModule';
-import { KanbanModule } from '../components/organisms/KanbanModule';
+const StaffModule = React.lazy(() => import('../components/organisms/admin/StaffModule').then(m => ({ default: m.StaffModule })));
+const FinanceModule = React.lazy(() => import('../components/organisms/admin/FinanceModule').then(m => ({ default: m.FinanceModule })));
+const InventoryModule = React.lazy(() => import('../components/organisms/admin/InventoryModule').then(m => ({ default: m.InventoryModule })));
+const AccessControlModule = React.lazy(() => import('../components/organisms/admin/AccessControlModule').then(m => ({ default: m.AccessControlModule })));
+const CalendarModule = React.lazy(() => import('../components/organisms/admin/CalendarModule').then(m => ({ default: m.CalendarModule })));
+const KanbanModule = React.lazy(() => import('../components/organisms/KanbanModule').then(m => ({ default: m.KanbanModule })));
+const ModuleManager = React.lazy(() => import('../components/organisms/admin/ModuleManager').then(m => ({ default: m.ModuleManager })));
+const ProfileModule = React.lazy(() => import('../components/organisms/admin/ProfileModule').then(m => ({ default: m.ProfileModule })));
 
 // Framework for Admin Modules (Placeholders for expansion)
 const AdminPlaceholder = ({ title, desc }: { title: string, desc: string }) => (
@@ -52,6 +57,7 @@ export const APP_MODULES: AppModule[] = [
         category: 'core',
         component: OrganismDashboard,
         showInSidebar: true,
+        showInBottomNav: true,
         order: 1
     },
     {
@@ -61,6 +67,7 @@ export const APP_MODULES: AppModule[] = [
         category: 'core',
         component: OrganismStudentPage,
         showInSidebar: true,
+        showInBottomNav: true,
         requiredRoles: ['MASTER', 'SUPER_USER', 'ADMIN', 'TEACHER'],
         order: 2
     },
@@ -71,6 +78,7 @@ export const APP_MODULES: AppModule[] = [
         category: 'core',
         component: AttendanceModule,
         showInSidebar: true,
+        showInBottomNav: true,
         requiredRoles: ['MASTER', 'SUPER_USER', 'ADMIN', 'TEACHER', 'OPERATOR'],
         order: 2.5
     },
@@ -81,6 +89,7 @@ export const APP_MODULES: AppModule[] = [
         category: 'admin',
         component: StaffModule,
         showInSidebar: true,
+        showInBottomNav: false,
         requiredRoles: ['MASTER', 'SUPER_USER', 'ADMIN'],
         order: 3
     },
@@ -92,6 +101,7 @@ export const APP_MODULES: AppModule[] = [
         component: OrganismAssessmentHub,
         requiresStudent: true,
         showInSidebar: true,
+        showInBottomNav: false,
         requiredRoles: ['MASTER', 'SUPER_USER', 'ADMIN', 'TEACHER'],
         order: 4
     },
@@ -103,6 +113,7 @@ export const APP_MODULES: AppModule[] = [
         component: OrganismReportGenerator,
         requiresStudent: true,
         showInSidebar: true,
+        showInBottomNav: false,
         requiredRoles: ['MASTER', 'SUPER_USER', 'ADMIN', 'TEACHER'],
         order: 5
     },
@@ -113,6 +124,7 @@ export const APP_MODULES: AppModule[] = [
         category: 'admin',
         component: FinanceModule,
         showInSidebar: true,
+        showInBottomNav: false,
         requiredRoles: ['MASTER', 'SUPER_USER', 'ADMIN'],
         order: 8
     },
@@ -123,6 +135,7 @@ export const APP_MODULES: AppModule[] = [
         category: 'admin',
         component: InventoryModule,
         showInSidebar: true,
+        showInBottomNav: false,
         requiredRoles: ['MASTER', 'SUPER_USER', 'ADMIN', 'OPERATOR'],
         order: 9
     },
@@ -133,6 +146,7 @@ export const APP_MODULES: AppModule[] = [
         category: 'admin',
         component: AccessControlModule,
         showInSidebar: true,
+        showInBottomNav: true,
         requiredRoles: ['MASTER', 'SUPER_USER'],
         order: 10
     },
@@ -143,6 +157,7 @@ export const APP_MODULES: AppModule[] = [
         category: 'admin',
         component: CalendarModule,
         showInSidebar: true,
+        showInBottomNav: true,
         requiredRoles: ['MASTER', 'SUPER_USER', 'ADMIN', 'TEACHER', 'OPERATOR'],
         order: 11
     },
@@ -153,6 +168,7 @@ export const APP_MODULES: AppModule[] = [
         category: 'core',
         component: KanbanModule,
         showInSidebar: true,
+        showInBottomNav: false,
         requiredRoles: ['MASTER', 'SUPER_USER', 'ADMIN', 'TEACHER', 'OPERATOR'],
         order: 12
     },
@@ -163,7 +179,30 @@ export const APP_MODULES: AppModule[] = [
         category: 'utility',
         component: OrganismAppSettings,
         showInSidebar: false,
+        showInBottomNav: false,
         requiredRoles: ['MASTER', 'SUPER_USER', 'ADMIN']
+    },
+    {
+        id: 'module-manager',
+        name: 'Manajemen Modul',
+        icon: Settings,
+        category: 'admin',
+        component: ModuleManager,
+        showInSidebar: true,
+        showInBottomNav: false,
+        requiredRoles: ['MASTER', 'SUPER_USER'],
+        order: 13,
+        enabled: true
+    },
+    {
+        id: 'profile',
+        name: 'Profil',
+        icon: User,
+        category: 'core',
+        component: ProfileModule,
+        showInSidebar: true,
+        showInBottomNav: false,
+        order: 14
     }
 ];
 

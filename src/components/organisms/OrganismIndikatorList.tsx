@@ -90,7 +90,7 @@ export function OrganismIndikatorList({
       <div className="max-w-4xl mx-auto px-2 flex-1 w-full">
         
         {/* Progress Tracker Banner (Google Developer style: solid card, clean stats) */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800/80 rounded-xl p-2.5 px-4 mb-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm text-left">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-xl p-2.5 px-4 mb-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm text-left">
           <div>
             <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-0.5">PROGRESS ASPEK AKTIF</span>
             <span className="text-xs font-black text-slate-800 dark:text-white leading-tight">
@@ -126,7 +126,7 @@ export function OrganismIndikatorList({
               onClick={() => setShowPhotos(!showPhotos)}
               className={cn(
                 "flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-tight transition-all cursor-pointer",
-                showPhotos ? "bg-sky-100 text-sky-600 dark:bg-sky-950/45 dark:text-sky-400" : "bg-slate-100 text-slate-400 dark:bg-slate-800/60 dark:text-slate-505"
+                showPhotos ? "bg-sky-100 text-sky-600 dark:bg-sky-950/45 dark:text-sky-400" : "bg-slate-100 text-slate-400 dark:bg-slate-800/60 dark:text-slate-500"
               )}
             >
               {showPhotos ? <ImageIcon size={9} /> : <ImageOff size={9} />}
@@ -139,7 +139,7 @@ export function OrganismIndikatorList({
               "flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[9px] font-black uppercase tracking-tight transition-all shadow-xs cursor-pointer",
               isEditingMode 
                 ? "bg-orange-500 text-white shadow-orange-500/20" 
-                : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-705"
+                : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
             )}
           >
             <Settings size={10} className={cn(isEditingMode && "animate-spin-slow")} />
@@ -189,7 +189,7 @@ export function OrganismIndikatorList({
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: index * 0.01 }}
-                  className="group flex flex-col md:flex-row md:items-center gap-2.5 p-2.5 px-3.5 bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-xl shadow-xs transition-all hover:bg-slate-50/50 dark:hover:bg-slate-800/15 hover:border-slate-250 dark:hover:bg-slate-755 text-left"
+                  className="group flex flex-col md:flex-row md:items-center gap-2.5 p-2.5 px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xs transition-all hover:bg-slate-50/50 dark:hover:bg-slate-800/15 hover:border-slate-300 dark:hover:bg-slate-800 text-left"
                 >
                   <div className="flex items-start gap-2.5 flex-1 overflow-hidden">
                     <div 

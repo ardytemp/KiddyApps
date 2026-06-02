@@ -167,7 +167,7 @@ export const FinanceModule = ({ students = [] }: { students?: Student[] }) => {
                                 </div>
                             </div>
 
-                            <div className="overflow-x-auto">
+                            <div className="hidden md:block">
                                 <table className="w-full text-left border-collapse">
                                     <thead className="bg-slate-50/50">
                                         <tr className="text-[9px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50">
@@ -206,14 +206,14 @@ export const FinanceModule = ({ students = [] }: { students?: Student[] }) => {
                                                             size="sm" 
                                                             variant="success" 
                                                             onClick={() => handleSetor(tx.id)}
-                                                            className="text-[9px] px-2 py-1 h-auto font-black uppercase tracking-widest whitespace-nowrap"
+                                                            className="text-[9px] px-2 py-1 h-auto font-black uppercase tracking-widest whitespace-nowrap cursor-pointer"
                                                         >
                                                             Setor
                                                         </Button>
                                                     ) : (
                                                         <button 
                                                             onClick={() => setTransactions(transactions.filter(t => t.id !== tx.id))}
-                                                            className="w-9 h-9 rounded-xl hover:bg-rose-50 focus:bg-rose-50 transition-all flex items-center justify-center text-slate-300 hover:text-rose-600"
+                                                            className="w-9 h-9 rounded-xl hover:bg-rose-50 focus:bg-rose-50 transition-all flex items-center justify-center text-slate-300 hover:text-rose-600 cursor-pointer ml-auto"
                                                         >
                                                             <CreditCard size={16} />
                                                         </button>
@@ -223,6 +223,49 @@ export const FinanceModule = ({ students = [] }: { students?: Student[] }) => {
                                         ))}
                                     </tbody>
                                 </table>
+                            </div>
+
+                            <div className="md:hidden divide-y divide-slate-100 p-4 space-y-3">
+                                {transactions.map((tx) => (
+                                    <div key={tx.id} className="p-4 bg-slate-50 border border-slate-200/60 rounded-2xl flex flex-col gap-3">
+                                        <div className="flex justify-between items-start">
+                                            <div className="min-w-0 flex-1 pr-2">
+                                                <div className="text-xs font-black text-slate-900 uppercase tracking-tight truncate">{tx.studentName}</div>
+                                                <div className="text-[9px] text-slate-400 font-extrabold uppercase mt-1 flex items-center gap-1 font-mono">
+                                                    <CalendarIcon size={10} /> {tx.date}
+                                                </div>
+                                            </div>
+                                            <span className={cn("text-xs font-black tracking-tight shrink-0", tx.type === 'Income' ? 'text-emerald-600 font-black' : 'text-slate-900')}>
+                                                {tx.type === 'Income' ? '+' : '-'} Rp {tx.amount.toLocaleString('id-ID')}
+                                            </span>
+                                        </div>
+
+                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                            <Badge>{tx.category === 'Tuition' ? 'SPP' : tx.category === 'Facility' ? 'Fasilitas' : tx.category === 'Supplies' ? 'Alat Tulis' : tx.category === 'Payroll' ? 'Gaji' : 'Utilitas'}</Badge>
+                                            <Badge variant={getStatusVariant(tx.status)}>{tx.status === 'Paid' ? 'Lunas' : tx.status === 'Pending' ? 'Tertunda' : 'Jatuh Tempo'}</Badge>
+                                        </div>
+
+                                        <div className="border-t border-slate-200/50 pt-3 flex justify-end">
+                                            {tx.status !== 'Paid' ? (
+                                                <Button 
+                                                    size="sm" 
+                                                    variant="success" 
+                                                    onClick={() => handleSetor(tx.id)}
+                                                    className="text-[9px] w-full py-2.5 font-black uppercase tracking-widest h-11 rounded-xl cursor-pointer"
+                                                >
+                                                    Setor Sekarang
+                                                </Button>
+                                            ) : (
+                                                <button
+                                                    onClick={() => setTransactions(transactions.filter(t => t.id !== tx.id))}
+                                                    className="text-[9px] w-full py-2.5 font-black uppercase tracking-widest h-11 rounded-xl transition-all border border-rose-200 text-rose-600 hover:text-white hover:bg-rose-600 cursor-pointer bg-white"
+                                                >
+                                                    Hapus Transaksi
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         </Card>
                     </div>
